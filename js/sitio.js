@@ -12,7 +12,13 @@
       boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
       boton.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
     });
-    todos('.nav a').forEach(function (a) { a.addEventListener('click', function () { d.body.classList.remove('menu-abierto'); }); });
+    var cerrarMenu = function () {
+      d.body.classList.remove('menu-abierto');
+      boton.setAttribute('aria-expanded', 'false');
+      boton.setAttribute('aria-label', 'Abrir menú');
+    };
+    todos('.nav a').forEach(function (a) { a.addEventListener('click', cerrarMenu); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.body.classList.contains('menu-abierto')) { cerrarMenu(); boton.focus(); } });
   }
 
   /* ── Titulares: se parten en palabras para que suban una a una ── */
@@ -206,17 +212,17 @@
   }
 
   /* ── Modo claro / oscuro: recuerda la elección; si no hay, sigue la del sistema ── */
-  var modo = d.querySelector('.modo-boton');
-  if (modo) {
+  var modos = todos('.modo-boton');   /* el de la cabecera y, en celular, el del menú */
+  if (modos.length) {
     var raiz = d.documentElement;
-    var pintarModo = function () { modo.setAttribute('aria-pressed', raiz.dataset.modo === 'oscuro' ? 'true' : 'false'); };
+    var pintarModo = function () { modos.forEach(function (b) { b.setAttribute('aria-pressed', raiz.dataset.modo === 'oscuro' ? 'true' : 'false'); }); };
     pintarModo();
-    modo.addEventListener('click', function () {
+    modos.forEach(function (modo) { modo.addEventListener('click', function () {
       var oscuro = raiz.dataset.modo !== 'oscuro';
       if (oscuro) raiz.dataset.modo = 'oscuro'; else delete raiz.dataset.modo;
       try { localStorage.setItem('sg-modo', oscuro ? 'oscuro' : 'claro'); } catch (e) {}
       pintarModo();
-    });
+    }); });
     if (window.matchMedia) {
       var mq = matchMedia('(prefers-color-scheme: dark)');
       var seguir = function (e) {
